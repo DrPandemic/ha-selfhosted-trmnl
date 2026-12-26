@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
@@ -92,6 +93,25 @@ async def test_language(hass: HomeAssistant, home: Home) -> None:
     assert (await build(home, type="tile", entity="light.lamp")).state == "50 %"
     message = await build(home, type="map")
     assert message.text == "map : ne peut pas être dessinée"
+
+
+@pytest.mark.parametrize(
+    ("date_format", "stamp", "other_day"),
+    [
+        (None, "12/25/26, 2:00\u202fPM", "Dec 24 2:00\u202fPM"),
+        ("automatic", "12/25/26, 2:00\u202fPM", "Dec 24 2:00\u202fPM"),
+        ("month_day", "12/25 2:00\u202fPM", "12/24 2:00\u202fPM"),
+        ("day_month", "25/12 2:00\u202fPM", "24/12 2:00\u202fPM"),
+        ("year_month_day", "2026-12-25 2:00\u202fPM", "2026-12-24 2:00\u202fPM"),
+    ],
+)
+async def test_date_format(
+    hass: HomeAssistant, home: Home, date_format: str | None, stamp: str, other_day: str
+) -> None:
+    home = Home(hass, home.label, date_format)
+    await home.async_prepare()
+    assert home.stamp() == stamp
+    assert home.moment(home.now - timedelta(days=1)) == other_day
 
 
 @pytest.mark.parametrize(

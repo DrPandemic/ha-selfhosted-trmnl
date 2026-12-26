@@ -23,7 +23,15 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.util import dt as dt_util
 
 from .cards import async_build_view, message_view
-from .const import CONF_LOW_BATTERY, CONF_SERVER, CONF_SHOW_TIME, CONF_VIEW, DOMAIN, SIGNAL_UPDATE
+from .const import (
+    CONF_DATE_FORMAT,
+    CONF_LOW_BATTERY,
+    CONF_SERVER,
+    CONF_SHOW_TIME,
+    CONF_VIEW,
+    DOMAIN,
+    SIGNAL_UPDATE,
+)
 from .dashboards import DEFAULT, DashboardNotFound, async_view
 from .home import Home, to_number
 from .messages import Messages
@@ -208,7 +216,8 @@ class TrmnlServer:
         return self._preview
 
     async def _async_draw(self) -> bytes:
-        home = Home(self.hass, self.messages)
+        options = self.entry.options
+        home = Home(self.hass, self.messages, options.get(CONF_DATE_FORMAT))
         await home.async_prepare()
         try:
             config = await async_view(self.hass, self.entry.options[CONF_VIEW])

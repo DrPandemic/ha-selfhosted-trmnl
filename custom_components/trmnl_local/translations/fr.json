@@ -8,6 +8,7 @@
           "name": "Nom",
           "view": "Tableau de bord",
           "show_time": "Afficher l'heure du dessin",
+          "date_format": "Format de date",
           "low_battery_voltage": "Alerte de pile faible",
           "server": "Adresse du serveur"
         },
@@ -31,6 +32,7 @@
         "data": {
           "view": "Tableau de bord",
           "show_time": "Afficher l'heure du dessin",
+          "date_format": "Format de date",
           "low_battery_voltage": "Alerte de pile faible",
           "server": "Adresse du serveur"
         },
@@ -152,6 +154,16 @@
     },
     "snow": {
       "message": "Neige"
+    }
+  },
+  "selector": {
+    "date_format": {
+      "options": {
+        "automatic": "Automatique, selon la langue de Home Assistant",
+        "month_day": "MM/JJ",
+        "day_month": "JJ/MM",
+        "year_month_day": "AAAA-MM-JJ"
+      }
     }
   }
 }

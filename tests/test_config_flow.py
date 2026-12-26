@@ -24,7 +24,11 @@ async def test_setup(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_configure(form["flow_id"], ANSWERS)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Hallway"
-    assert result["options"] == {"view": "lovelace/auto", "show_time": False}
+    assert result["options"] == {
+        "view": "lovelace/auto",
+        "show_time": False,
+        "date_format": "automatic",
+    }
     await hass.async_block_till_done()
     assert result["result"].runtime_data.is_pairing
 
@@ -71,7 +75,7 @@ async def test_server_address(hass: HomeAssistant, typed: str, saved: str | None
 async def test_options(hass: HomeAssistant, add_device: AddDevice) -> None:
     entry = await add_device(low_battery_voltage=3.5)
     form = await hass.config_entries.options.async_init(entry.entry_id)
-    changed = {"view": "lovelace/auto", "show_time": False}
+    changed = {"view": "lovelace/auto", "show_time": False, "date_format": "month_day"}
     result = await hass.config_entries.options.async_configure(form["flow_id"], changed)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options == changed

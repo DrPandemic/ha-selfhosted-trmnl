@@ -8,6 +8,7 @@
           "name": "Name",
           "view": "Dashboard",
           "show_time": "Show when the screen was drawn",
+          "date_format": "Date format",
           "low_battery_voltage": "Low battery alert",
           "server": "Server address"
         },
@@ -31,6 +32,7 @@
         "data": {
           "view": "Dashboard",
           "show_time": "Show when the screen was drawn",
+          "date_format": "Date format",
           "low_battery_voltage": "Low battery alert",
           "server": "Server address"
         },
@@ -152,6 +154,16 @@
     },
     "snow": {
       "message": "Snow"
+    }
+  },
+  "selector": {
+    "date_format": {
+      "options": {
+        "automatic": "Automatic, from Home Assistant's language",
+        "month_day": "MM/DD",
+        "day_month": "DD/MM",
+        "year_month_day": "YYYY-MM-DD"
+      }
     }
   }
 }

@@ -27,8 +27,16 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 
-from .const import CONF_LOW_BATTERY, CONF_SERVER, CONF_SHOW_TIME, CONF_VIEW, DOMAIN
+from .const import (
+    CONF_DATE_FORMAT,
+    CONF_LOW_BATTERY,
+    CONF_SERVER,
+    CONF_SHOW_TIME,
+    CONF_VIEW,
+    DOMAIN,
+)
 from .dashboards import async_list
+from .home import DATE_FORMATS
 
 EXAMPLE_SERVER = "https://home.example.com"
 
@@ -38,12 +46,18 @@ async def _async_schema(hass: HomeAssistant) -> dict[vol.Marker, Any]:
         SelectOptionDict(value=choice.key, label=choice.label) for choice in await async_list(hass)
     ]
     views = SelectSelectorConfig(options=choices, mode=SelectSelectorMode.DROPDOWN)
+    dates = SelectSelectorConfig(
+        options=["automatic", *DATE_FORMATS],
+        mode=SelectSelectorMode.DROPDOWN,
+        translation_key="date_format",
+    )
     volts = NumberSelectorConfig(
         min=2.5, max=4.5, step=0.05, unit_of_measurement="V", mode=NumberSelectorMode.BOX
     )
     return {
         vol.Required(CONF_VIEW): SelectSelector(views),
         vol.Required(CONF_SHOW_TIME, default=True): BooleanSelector(),
+        vol.Required(CONF_DATE_FORMAT, default="automatic"): SelectSelector(dates),
         vol.Optional(CONF_LOW_BATTERY): NumberSelector(volts),
         vol.Optional(CONF_SERVER): TextSelector(),
     }

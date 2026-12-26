@@ -107,12 +107,19 @@ FALLBACK_ICONS = {
 }  # fmt: skip
 
 
+# The date formats to choose from. Others follow the language and country.
+DATE_FORMATS = {"month_day": "MM/dd", "day_month": "dd/MM", "year_month_day": "yyyy-MM-dd"}
+
+
 class Home:
     """One drawing's view of Home Assistant."""
 
-    def __init__(self, hass: HomeAssistant, messages: Messages) -> None:
+    def __init__(
+        self, hass: HomeAssistant, messages: Messages, date_format: str | None = None
+    ) -> None:
         self.hass = hass
         self.label = messages
+        self.date_format = DATE_FORMATS.get(date_format or "")
         self.now = dt_util.now()
         self.language = hass.config.language
         self.locale = Locale("en")
@@ -159,16 +166,19 @@ class Home:
         local = moment.astimezone(self.now.tzinfo)
         if local.date() == self.now.date():
             return self.time(moment)
-        day = self.day(local.date(), "MMM d" if self._month_first else "d MMM")
+        style = self.date_format or ("MMM d" if self._month_first else "d MMM")
+        day = self.day(local.date(), style)
         return f"{day} {self.time(moment)}"
 
     def stamp(self) -> str:
         """When the screen was drawn."""
+        if self.date_format:
+            return f"{self.day(self.now.date(), self.date_format)} {self.time(self.now)}"
         return format_datetime(self.now.replace(tzinfo=None), "short", locale=self.locale)
 
     @property
     def _month_first(self) -> bool:
-        pattern = self.locale.date_formats["short"].pattern
+        pattern = self.date_format or self.locale.date_formats["short"].pattern
         return pattern.lower().find("m") < pattern.lower().find("d")
 
     # Entities

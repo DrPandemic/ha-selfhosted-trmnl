@@ -57,7 +57,7 @@ Other custom cards show the cards or entities in their configuration, if they ha
 
 - Conditions about the user or location never hold, because nobody is logged in.
 - A clock shows when the screen was drawn.
-- Texts follow Home Assistant's language. The fonts cover Latin, Greek, Cyrillic and Vietnamese, not Chinese, Japanese, Korean, Arabic or Hebrew. Emoji are left out.
+- Texts, dates and times follow Home Assistant's language. The date format can be changed in the options. The fonts cover Latin, Greek, Cyrillic and Vietnamese, not Chinese, Japanese, Korean, Arabic or Hebrew. Emoji are left out.
 
 ### Weather from your own sensor
 
