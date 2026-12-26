@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from datetime import timedelta
+import io
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
+from PIL import Image, ImageOps
 import pytest
 from pytest_homeassistant_custom_component.common import async_mock_service
 
@@ -339,6 +341,20 @@ async def test_generated_overview(hass: HomeAssistant, home: Home) -> None:
 async def test_empty_home(hass: HomeAssistant) -> None:
     view = await async_build_view(await make_home(hass), None)
     assert view.sections[0].cells[0].widget.lines[0][0] == "This view is empty"
+
+
+@pytest.mark.parametrize("size", [(800, 480), (1872, 1404)])
+@pytest.mark.parametrize("footer", ["12/25 2:00 PM", ""])
+async def test_nothing_is_drawn_under_the_frame(
+    home: Home, size: tuple[int, int], footer: str
+) -> None:
+    # Enough cards to fill the screen.
+    cards = [{"type": "tile", "entity": "light.lamp"}] * 200
+    view = await async_build_view(home, {"cards": cards})
+    view.footer = footer
+    image = Image.open(io.BytesIO(render(view, *size).png)).convert("L")
+    drawn = ImageOps.invert(image).getbbox()
+    assert size[1] - 80 * size[0] / 800 < drawn[3] <= size[1] - 12
 
 
 async def test_too_many_cards(home: Home) -> None:

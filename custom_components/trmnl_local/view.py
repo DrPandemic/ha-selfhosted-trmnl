@@ -17,6 +17,8 @@ from .widgets import GAP, Badges, Beside, Stack, Widget
 SCALES = (1.5, 1.35, 1.2, 1.1, 1.0, 0.9, 0.8, 0.72, 0.65)
 MARGIN = 4
 FOOTER = 22
+# The OG's frame covers the last 7 rows or so of its panel.
+BOTTOM = 14
 FULL = 1000  # As many grid columns as there are.
 # The OG refuses images over 90,000 bytes. Larger panels have more memory.
 MAX_BYTES_OG = 90_000
@@ -89,13 +91,14 @@ def _draw(view: View, width: int, height: int, dither: bool) -> Canvas:
 
 def _paint(canvas: Canvas, view: View, root: Widget, base: float) -> None:
     scale = canvas.scale
-    bottom = canvas.height - MARGIN
+    floor = canvas.height - BOTTOM / scale * base
+    bottom = floor - MARGIN
     if view.footer:
         bottom -= FOOTER / scale * base - MARGIN
     root.paint(canvas, MARGIN, MARGIN, canvas.width - 2 * MARGIN, bottom - MARGIN)
     if view.footer:
         size = 15 / scale * base
-        line = canvas.height - 5 / scale * base
+        line = floor - 5 / scale * base
         canvas.text(canvas.width - MARGIN - 2, line, view.footer, size, anchor="r")
         if canvas.hidden:
             left = MARGIN + 2
@@ -116,7 +119,7 @@ def _choose(
         scale = factor * base
         metrics = Metrics(scale, oversampling)
         wide = width / scale - 2 * MARGIN
-        tall = height / scale - 2 * MARGIN
+        tall = height / scale - BOTTOM / factor - 2 * MARGIN
         if view.footer:
             tall -= FOOTER / factor - MARGIN
         candidates = [arrange(view, n, metrics, wide) for n in _column_counts(view, wide)]
