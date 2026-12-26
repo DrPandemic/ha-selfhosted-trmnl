@@ -5,10 +5,10 @@
   "codeowners": ["@DrPandemic"],
   "config_flow": true,
   "dependencies": ["http", "lovelace"],
-  "documentation": "https://github.com/DrPandemic/ha-self-trmnl",
+  "documentation": "https://github.com/DrPandemic/ha-selfhosted-trmnl",
   "integration_type": "device",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/DrPandemic/ha-self-trmnl/issues",
+  "issue_tracker": "https://github.com/DrPandemic/ha-selfhosted-trmnl/issues",
   "requirements": ["babel>=2.18.0"],
   "version": "0.1.0"
 }

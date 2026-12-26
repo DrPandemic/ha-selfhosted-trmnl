@@ -16,7 +16,7 @@ This project isn't affiliated with TRMNL or Home Assistant.
 
 Needs Home Assistant 2026.10 or later.
 
-**With HACS:** open the menu > *Custom repositories*, add `https://github.com/DrPandemic/ha-self-trmnl` as an *Integration*, then download *TRMNL Local*.
+**With HACS:** open the menu > *Custom repositories*, add `https://github.com/DrPandemic/ha-selfhosted-trmnl` as an *Integration*, then download *TRMNL Local*.
 
 **By hand:** copy `custom_components/trmnl_local` to the `custom_components` folder next to your `configuration.yaml`.
 
