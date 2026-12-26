@@ -1,0 +1,157 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter un TRMNL",
+        "description": "Choisissez ce que le TRMNL affiche. L'association s'ouvre ensuite pour 10 minutes.",
+        "data": {
+          "name": "Nom",
+          "view": "Tableau de bord",
+          "show_time": "Afficher l'heure du dessin",
+          "low_battery_voltage": "Alerte de pile faible",
+          "server": "Adresse du serveur"
+        },
+        "data_description": {
+          "view": "La vue à dessiner. Une vue faite pour le TRMNL donne le meilleur résultat.",
+          "low_battery_voltage": "Vous avertit sous cette tension. Laissez vide pour ne pas être averti.",
+          "server": "Utile seulement si l'appareil s'associe sans recevoir d'image, par exemple derrière un proxy qui cache la vraie adresse. Exemple : {example}"
+        }
+      }
+    },
+    "error": {
+      "invalid_server": "Entrez une adresse comme {example}, sans chemin."
+    },
+    "create_entry": {
+      "default": "L'association est ouverte pour 10 minutes. La notification indique quoi entrer sur l'appareil."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "view": "Tableau de bord",
+          "show_time": "Afficher l'heure du dessin",
+          "low_battery_voltage": "Alerte de pile faible",
+          "server": "Adresse du serveur"
+        },
+        "data_description": {
+          "view": "La vue à dessiner. Une vue faite pour le TRMNL donne le meilleur résultat.",
+          "low_battery_voltage": "Vous avertit sous cette tension. Laissez vide pour ne pas être averti.",
+          "server": "Utile seulement si l'appareil s'associe sans recevoir d'image, par exemple derrière un proxy qui cache la vraie adresse. Exemple : {example}"
+        }
+      }
+    },
+    "error": {
+      "invalid_server": "Entrez une adresse comme {example}, sans chemin."
+    }
+  },
+  "entity": {
+    "button": {
+      "pair": {
+        "name": "Associer"
+      },
+      "unpair": {
+        "name": "Oublier l'appareil"
+      }
+    },
+    "image": {
+      "screen": {
+        "name": "Écran"
+      }
+    },
+    "number": {
+      "refresh_interval": {
+        "name": "Intervalle de rafraîchissement"
+      }
+    },
+    "sensor": {
+      "battery_voltage": {
+        "name": "Tension de la pile"
+      },
+      "wifi_signal": {
+        "name": "Signal Wi-Fi"
+      },
+      "last_check_in": {
+        "name": "Dernier contact"
+      },
+      "next_check_in": {
+        "name": "Prochain contact"
+      },
+      "firmware": {
+        "name": "Micrologiciel"
+      }
+    },
+    "switch": {
+      "sleep": {
+        "name": "Dormir la nuit"
+      }
+    },
+    "time": {
+      "sleep_from": {
+        "name": "Dormir de"
+      },
+      "sleep_until": {
+        "name": "Dormir jusqu'à"
+      }
+    }
+  },
+  "exceptions": {
+    "unsupported_card": {
+      "message": "{card} : ne peut pas être dessinée"
+    },
+    "failed_card": {
+      "message": "{card} : le dessin a échoué"
+    },
+    "missing_entity": {
+      "message": "{entity} introuvable"
+    },
+    "no_history": {
+      "message": "Pas encore d'historique"
+    },
+    "no_events": {
+      "message": "Rien à afficher"
+    },
+    "no_weather": {
+      "message": "Météo indisponible"
+    },
+    "empty_view": {
+      "message": "Cette vue est vide"
+    },
+    "empty_view_hint": {
+      "message": "Ajoutez-y des cartes dans Home Assistant."
+    },
+    "missing_dashboard": {
+      "message": "Ce tableau de bord n'existe plus"
+    },
+    "missing_dashboard_hint": {
+      "message": "Choisissez-en un autre dans les réglages du TRMNL dans Home Assistant."
+    },
+    "pairing_title": {
+      "message": "Associer {name}"
+    },
+    "pairing_text": {
+      "message": "Pendant 10 minutes, le prochain TRMNL qui se connecte est associé.\n\n1. Mettez l'appareil en mode d'association Wi-Fi et joignez son réseau `TRMNL`.\n2. Dans ses réglages avancés, entrez cette adresse de serveur, sans barre oblique à la fin : `{address}`\n3. Revenez en arrière, choisissez votre Wi-Fi et connectez-vous."
+    },
+    "missed_title": {
+      "message": "{name} ne répond pas"
+    },
+    "missed_text": {
+      "message": "{name} a manqué 3 contacts. Il a été vu pour la dernière fois le {last}. Vérifiez sa pile et le Wi-Fi."
+    },
+    "battery_title": {
+      "message": "La pile de {name} est faible"
+    },
+    "battery_text": {
+      "message": "La pile est à {voltage} V. Rechargez-la bientôt."
+    },
+    "overview": {
+      "message": "Aperçu"
+    },
+    "rain": {
+      "message": "Pluie"
+    },
+    "snow": {
+      "message": "Neige"
+    }
+  }
+}

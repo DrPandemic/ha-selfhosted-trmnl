@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.fake_device.json
+fake_device.png

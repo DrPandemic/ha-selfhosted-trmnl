@@ -1,0 +1,201 @@
+# Every supported card, on the entities of the demo integration.
+views:
+  - title: Sections
+    path: sections
+    type: sections
+    max_columns: 3
+    badges:
+      - type: entity
+        entity: sensor.fake_temperature
+      - entity: sun.sun
+      - person.nobody
+    sections:
+      - type: grid
+        cards:
+          - {type: heading, heading: Living room, icon: "mdi:sofa", badges: [{type: entity, entity: sensor.outside_temperature}]}
+          - {type: tile, entity: light.ceiling_lights}
+          - {type: tile, entity: light.kitchen_lights}
+          - {type: tile, entity: climate.heatpump}
+          - {type: tile, entity: cover.hall_window}
+          - {type: tile, entity: lock.front_door}
+          - {type: tile, entity: media_player.living_room}
+          - {type: tile, entity: fan.living_room_fan, vertical: true}
+          - {type: tile, entity: switch.decorative_lights, vertical: true}
+      - type: grid
+        cards:
+          - {type: heading, heading: Weather}
+          - {type: weather-forecast, entity: weather.demo_weather_south, forecast_type: daily}
+          - {type: sensor, entity: sensor.fake_temperature, graph: line}
+          - {type: gauge, entity: sensor.outside_humidity, needle: true, severity: {green: 0, yellow: 50, red: 80}}
+      - type: grid
+        cards:
+          - {type: heading, heading: Things}
+          - type: entities
+            entities:
+              - input_boolean.guest_mode
+              - {entity: sensor.outside_temperature, name: Outside, secondary_info: last-changed}
+              - type: divider
+              - {type: section, label: More}
+              - binary_sensor.movement_backyard
+              - sensor.missing_thing
+              - {type: weblink, name: Website, url: "https://example.com"}
+  - title: Masonry
+    path: masonry
+    cards:
+      - type: glance
+        title: Glance
+        entities: [light.bed_light, lock.kitchen_door, sensor.outside_temperature, {entity: cover.kitchen_window, name: Kitchen}, sun.sun]
+      - {type: thermostat, entity: climate.ecobee}
+      - {type: thermostat, entity: climate.hvac}
+      - {type: humidifier, entity: humidifier.humidifier}
+      - {type: media-control, entity: media_player.walkman}
+      - {type: button, entity: switch.ac, show_state: true}
+      - {type: button, name: Movie time, icon: "mdi:movie"}
+      - {type: light, entity: light.bed_light}
+      - {type: alarm-panel, entity: alarm_control_panel.security}
+      - {type: entity, entity: sensor.outside_humidity}
+      - {type: statistic, entity: sensor.fake_temperature, stat_type: max, period: {calendar: {period: day}}}
+      - type: entities
+        title: Attributes
+        entities:
+          - {type: attribute, entity: climate.hvac, attribute: current_humidity, name: Humidity}
+          - input_boolean.vacation
+          - select.speed
+          - number.volume
+          - person.nobody
+          - update.demo_update_no_update
+  - title: Graphs
+    path: graphs
+    cards:
+      - type: history-graph
+        title: Temperature
+        entities: [sensor.fake_temperature]
+      - type: history-graph
+        title: Lights
+        entities: [light.bed_light, switch.ac, lock.front_door]
+      - {type: statistics-graph, title: Week, entities: [sensor.fake_temperature], days_to_show: 7, stat_types: [mean, min, max], period: day}
+      - {type: statistics-graph, title: Bars, chart_type: bar, entities: [sensor.fake_energy], days_to_show: 7, stat_types: [change], period: day}
+      - type: custom:mini-graph-card
+        name: Mini graph
+        entities: [{entity: sensor.fake_temperature, name: Inside}]
+      - type: custom:apexcharts-card
+        header: {title: Apex, show: true}
+        series: [{entity: sensor.fake_temperature}]
+  - title: Lists
+    path: lists
+    cards:
+      - {type: todo-list, entity: todo.shopping_list}
+      - {type: calendar, entities: [calendar.calendar_1, calendar.calendar_2], initial_view: listWeek}
+      - {type: logbook, title: Activity, target: {entity_id: [light.bed_light, switch.ac, lock.front_door]}, hours_to_show: 24}
+      - type: markdown
+        title: Notes
+        content: |
+          ## Hello {{ states('sensor.outside_temperature') }}°
+          Some **bold** text, a [link](https://x.y) and `code`.
+          - one
+          - two
+            - nested
+
+          | Room | Temp |
+          |---|---|
+          | Kitchen | {{ states('sensor.outside_temperature') }} |
+          <ha-icon icon="mdi:home"></ha-icon> Home & garden
+      - {type: weather-forecast, entity: weather.demo_weather_north, forecast_type: hourly, show_current: false}
+      - {type: clock, clock_size: large}
+  - title: Nested
+    path: nested
+    cards:
+      - type: vertical-stack
+        title: Stacked
+        cards:
+          - type: horizontal-stack
+            cards:
+              - {type: button, entity: light.bed_light}
+              - {type: button, entity: switch.ac}
+              - {type: gauge, entity: sensor.outside_humidity}
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - {type: tile, entity: light.bed_light}
+              - {type: entity, entity: sensor.outside_temperature}
+              - {type: tile, entity: lock.front_door}
+              - {type: tile, entity: cover.garage_door}
+      - type: conditional
+        conditions: [{condition: state, entity: switch.ac, state: "on"}]
+        card: {type: markdown, content: "AC is **on**"}
+      - type: conditional
+        conditions: [{entity: switch.ac, state: "off"}]
+        card: {type: markdown, content: "MUST NOT SHOW"}
+      - type: entity-filter
+        entities: [light.bed_light, light.ceiling_lights, light.kitchen_lights]
+        state_filter: ["on"]
+        card: {type: glance, title: Lights on}
+      - {type: picture-entity, entity: camera.demo_camera}
+      - type: picture-glance
+        title: Camera
+        entity: camera.demo_camera
+        entities: [lock.front_door, light.bed_light]
+      - type: map
+        entities: [device_tracker.demo_paulus]
+      - {type: iframe, url: "https://example.com"}
+  - title: Customs
+    path: customs
+    cards:
+      - {type: custom:mushroom-title-card, title: "Hello {{ 1+1 }}", subtitle: Good morning}
+      - {type: custom:mushroom-light-card, entity: light.ceiling_lights}
+      - {type: custom:mushroom-climate-card, entity: climate.ecobee}
+      - {type: custom:mushroom-template-card, primary: "Outside", secondary: "{{ states('sensor.outside_temperature') }} °C", icon: "mdi:tree"}
+      - type: custom:mushroom-chips-card
+        chips: [{type: entity, entity: sensor.outside_temperature}, {type: weather, entity: weather.demo_weather_south}, {type: template, content: "Hi", icon: "mdi:hand-wave"}, {type: menu}]
+      - {type: custom:button-card, entity: switch.ac, name: "[[[ return 'x' ]]]"}
+      - type: custom:auto-entities
+        filter: {include: [{domain: light}]}
+        card: {type: entities, title: Auto}
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: "#x"
+      - {type: custom:some-unknown-card, foo: 1}
+      - type: custom:multiple-entity-row
+        entity: sensor.outside_temperature
+      - type: custom:trmnl-plants-card
+        entities: [{entity: sensor.outside_humidity, name: Avocado}, {entity: sensor.outside_temperature, name: Lemon}]
+  - title: More
+    path: more
+    cards:
+      - {type: alert, entity: binary_sensor.basement_floor_wet}
+      - {type: entity-button, entity: switch.ac}
+      - {type: toggle-group, title: Lights, entities: [light.bed_light, light.ceiling_lights]}
+      - {type: area, area: kitchen}
+      - {type: plant-status, entity: plant.missing}
+      - type: distribution
+        title: Distribution
+        entities: [sensor.fake_energy, {entity: sensor.outside_humidity, name: Other}]
+      - {type: shopping-list}
+      - {type: date}
+      - {type: picture, image: camera.demo_camera}
+      - type: picture-elements
+        image: camera.demo_camera
+        elements:
+          - {type: state-label, entity: sensor.outside_temperature, style: {left: 50%, top: 50%}}
+          - {type: state-icon, entity: light.bed_light, style: {left: 20%, top: 30%}}
+      - {type: custom:bubble-card, card_type: separator, name: Separator, icon: "mdi:home"}
+      - {type: custom:trmnl-weather-card, entity: weather.demo_weather_north}
+  - title: Panel
+    path: panel
+    type: panel
+    cards:
+      - {type: history-graph, title: Temperature, entities: [sensor.fake_temperature], hours_to_show: 48}
+  - title: Sidebar
+    path: sidebar
+    type: sidebar
+    cards:
+      - {type: weather-forecast, entity: weather.demo_weather_south, forecast_type: daily}
+      - {type: history-graph, entities: [sensor.fake_temperature]}
+      - type: entities
+        title: Plants
+        view_layout: {position: sidebar}
+        entities: [sensor.outside_humidity, sensor.outside_temperature]
+  - title: Empty
+    path: empty
+    cards: []

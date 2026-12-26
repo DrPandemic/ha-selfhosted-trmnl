@@ -1,0 +1,157 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a TRMNL",
+        "description": "Choose what the TRMNL shows. Pairing opens for 10 minutes once you're done.",
+        "data": {
+          "name": "Name",
+          "view": "Dashboard",
+          "show_time": "Show when the screen was drawn",
+          "low_battery_voltage": "Low battery alert",
+          "server": "Server address"
+        },
+        "data_description": {
+          "view": "The view to draw. Making one just for the TRMNL gives the best result.",
+          "low_battery_voltage": "Notifies you below this voltage. Leave it empty for no alert.",
+          "server": "Only needed if the device pairs but gets no image, for example behind a proxy that hides the real address. Example: {example}"
+        }
+      }
+    },
+    "error": {
+      "invalid_server": "Use an address like {example}, without a path."
+    },
+    "create_entry": {
+      "default": "Pairing is open for 10 minutes. The notification tells you what to enter on the device."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "view": "Dashboard",
+          "show_time": "Show when the screen was drawn",
+          "low_battery_voltage": "Low battery alert",
+          "server": "Server address"
+        },
+        "data_description": {
+          "view": "The view to draw. Making one just for the TRMNL gives the best result.",
+          "low_battery_voltage": "Notifies you below this voltage. Leave it empty for no alert.",
+          "server": "Only needed if the device pairs but gets no image, for example behind a proxy that hides the real address. Example: {example}"
+        }
+      }
+    },
+    "error": {
+      "invalid_server": "Use an address like {example}, without a path."
+    }
+  },
+  "entity": {
+    "button": {
+      "pair": {
+        "name": "Pair"
+      },
+      "unpair": {
+        "name": "Forget device"
+      }
+    },
+    "image": {
+      "screen": {
+        "name": "Screen"
+      }
+    },
+    "number": {
+      "refresh_interval": {
+        "name": "Refresh interval"
+      }
+    },
+    "sensor": {
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi signal"
+      },
+      "last_check_in": {
+        "name": "Last check-in"
+      },
+      "next_check_in": {
+        "name": "Next check-in"
+      },
+      "firmware": {
+        "name": "Firmware"
+      }
+    },
+    "switch": {
+      "sleep": {
+        "name": "Sleep at night"
+      }
+    },
+    "time": {
+      "sleep_from": {
+        "name": "Sleep from"
+      },
+      "sleep_until": {
+        "name": "Sleep until"
+      }
+    }
+  },
+  "exceptions": {
+    "unsupported_card": {
+      "message": "{card}: can't be drawn"
+    },
+    "failed_card": {
+      "message": "{card}: couldn't be drawn"
+    },
+    "missing_entity": {
+      "message": "{entity} not found"
+    },
+    "no_history": {
+      "message": "No history yet"
+    },
+    "no_events": {
+      "message": "Nothing to show"
+    },
+    "no_weather": {
+      "message": "No weather data"
+    },
+    "empty_view": {
+      "message": "This view is empty"
+    },
+    "empty_view_hint": {
+      "message": "Add cards to it in Home Assistant."
+    },
+    "missing_dashboard": {
+      "message": "This dashboard no longer exists"
+    },
+    "missing_dashboard_hint": {
+      "message": "Choose another one in the TRMNL's settings in Home Assistant."
+    },
+    "pairing_title": {
+      "message": "Pair {name}"
+    },
+    "pairing_text": {
+      "message": "For 10 minutes, the next TRMNL that connects is paired.\n\n1. Put the device in Wi-Fi pairing mode and join its `TRMNL` network.\n2. In its advanced settings, enter this server address, without a trailing slash: `{address}`\n3. Go back, choose your Wi-Fi and connect."
+    },
+    "missed_title": {
+      "message": "{name} is not responding"
+    },
+    "missed_text": {
+      "message": "{name} missed 3 check-ins. It was last seen on {last}. Check its battery and Wi-Fi."
+    },
+    "battery_title": {
+      "message": "{name} battery is low"
+    },
+    "battery_text": {
+      "message": "The battery is at {voltage} V. Charge it soon."
+    },
+    "overview": {
+      "message": "Overview"
+    },
+    "rain": {
+      "message": "Rain"
+    },
+    "snow": {
+      "message": "Snow"
+    }
+  }
+}

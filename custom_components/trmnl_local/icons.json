@@ -1,0 +1,41 @@
+{
+  "entity": {
+    "button": {
+      "pair": {
+        "default": "mdi:link-variant"
+      },
+      "unpair": {
+        "default": "mdi:link-variant-off"
+      }
+    },
+    "number": {
+      "refresh_interval": {
+        "default": "mdi:timer-refresh-outline"
+      }
+    },
+    "sensor": {
+      "last_check_in": {
+        "default": "mdi:clock-check-outline"
+      },
+      "next_check_in": {
+        "default": "mdi:clock-outline"
+      },
+      "firmware": {
+        "default": "mdi:chip"
+      }
+    },
+    "switch": {
+      "sleep": {
+        "default": "mdi:sleep"
+      }
+    },
+    "time": {
+      "sleep_from": {
+        "default": "mdi:weather-night"
+      },
+      "sleep_until": {
+        "default": "mdi:weather-sunset-up"
+      }
+    }
+  }
+}

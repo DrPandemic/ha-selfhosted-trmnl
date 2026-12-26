@@ -1,0 +1,36 @@
+[project]
+name = "ha-self-trmnl"
+version = "0.1.0"
+requires-python = ">=3.14.2"
+
+[dependency-groups]
+# The harness pins its own Home Assistant, a little behind the real one. The
+# Bluetooth packages must match that version or the harness doesn't load.
+dev = [
+  "pytest-homeassistant-custom-component==0.13.375",
+  "habluetooth==7.1.2",
+  "babel==2.18.0",
+  "ruff",
+  # For the demo integration, which fills the test dashboards.
+  "gazetteer-matcher==1.1.0",
+  "hassil==3.12.1",
+  "home-assistant-intents==2026.10.6",
+  "mutagen==1.48.1",
+  "PyTurboJPEG==1.8.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RET", "ASYNC"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["custom_components", "homeassistant"]
+force-sort-within-sections = true
