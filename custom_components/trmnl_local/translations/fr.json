@@ -154,6 +154,15 @@
     },
     "snow": {
       "message": "Neige"
+    },
+    "pair_idle": {
+      "message": "Associer"
+    },
+    "pair_waiting": {
+      "message": "En attente du TRMNL (10 minutes)"
+    },
+    "pair_done": {
+      "message": "Associé, appuyez pour recommencer"
     }
   },
   "selector": {

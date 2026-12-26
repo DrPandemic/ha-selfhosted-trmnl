@@ -71,7 +71,8 @@ class TrmnlServer:
         self.image_updated: datetime = dt_util.utcnow()
         self._images: dict[str, bytes] = {}  # Previous and current, oldest first.
         self._preview: bytes | None = None
-        self._pairing_until: datetime | None = None
+        self.pairing_until: datetime | None = None
+        self._cancel_pairing: CALLBACK_TYPE | None = None
         self._battery_low = False
         self._cancel_alert: CALLBACK_TYPE | None = None
 
@@ -109,21 +110,36 @@ class TrmnlServer:
 
     @property
     def is_pairing(self) -> bool:
-        return self._pairing_until is not None and dt_util.utcnow() < self._pairing_until
+        return self.pairing_until is not None and dt_util.utcnow() < self.pairing_until
 
     @callback
-    def open_pairing(self) -> None:
+    def open_pairing(self, until: datetime | None = None) -> None:
         """Let the next device that asks in. Only one TRMNL can wait at a time."""
-        for server in loaded_servers(self.hass):
+        for server in (self, *loaded_servers(self.hass)):
             server.close_pairing()
-        self._pairing_until = dt_util.utcnow() + PAIRING_WINDOW
+        self.pairing_until = until or dt_util.utcnow() + PAIRING_WINDOW
+        self._cancel_pairing = async_track_point_in_utc_time(
+            self.hass, self._pairing_expired, self.pairing_until
+        )
         self._notify("pairing", address=self.address)
-        _LOGGER.info("Pairing is open for 10 minutes for %s", self.entry.title)
+        async_dispatcher_send(self.hass, self.signal)
+        _LOGGER.info("Pairing is open for %s", self.entry.title)
 
     @callback
     def close_pairing(self) -> None:
-        self._pairing_until = None
+        if self.pairing_until is None:
+            return
+        self.pairing_until = None
+        if self._cancel_pairing:
+            self._cancel_pairing()
+            self._cancel_pairing = None
         self._dismiss("pairing")
+        async_dispatcher_send(self.hass, self.signal)
+
+    @callback
+    def _pairing_expired(self, _now: datetime) -> None:
+        self._cancel_pairing = None
+        self.close_pairing()
 
     async def async_pair(self, headers: Mapping[str, str]) -> Device | None:
         """Pair the device if pairing is open. Only the first one gets in."""

@@ -37,6 +37,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: TrmnlConfigEntry) -> boo
     server = entry.runtime_data = TrmnlServer(hass, entry, store, await async_load_messages(hass))
     server.async_start()
     entry.async_on_unload(server.async_stop)
+    entry.async_on_unload(server.close_pairing)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     if store.is_new:
@@ -47,7 +48,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: TrmnlConfigEntry) -> boo
 
 
 async def _async_reload(hass: HomeAssistant, entry: TrmnlConfigEntry) -> None:
-    await hass.config_entries.async_reload(entry.entry_id)
+    """Apply new options, without interrupting a pairing."""
+    until = entry.runtime_data.pairing_until if entry.runtime_data.is_pairing else None
+    if await hass.config_entries.async_reload(entry.entry_id) and until:
+        entry.runtime_data.open_pairing(until)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: TrmnlConfigEntry) -> bool:

@@ -20,6 +20,7 @@ from custom_components.trmnl_local.store import TrmnlStore
 from homeassistant.components import persistent_notification
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 
 from .conftest import AddDevice, SaveDashboard
 
@@ -115,6 +116,48 @@ async def test_pairing_expires(
     await press(hass, "trmnl_pair")
     freezer.tick(timedelta(minutes=10))
     assert (await client.get("/api/setup", headers={"ID": MAC})).status == 404
+
+
+async def test_the_button_shows_how_pairing_goes(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    client: TestClient,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    def shown() -> str:
+        state = hass.states.get("button.trmnl_pair")
+        registered = er.async_get(hass).async_get("button.trmnl_pair")
+        assert state.name == f"TRMNL {registered.original_name}"
+        return registered.original_name
+
+    waiting = "Waiting for the TRMNL (10 minutes)"
+    assert shown() == waiting  # It opens by itself when the device is added.
+    freezer.tick(timedelta(minutes=10, seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert shown() == "Pair"
+    assert notification(hass, entry, "pairing") is None
+
+    await press(hass, "trmnl_pair")
+    assert shown() == waiting
+    assert (await client.get("/api/setup", headers={"ID": MAC})).status == 200
+    assert shown() == "Paired, press to pair again"
+    await hass.config_entries.async_reload(entry.entry_id)
+    assert shown() == "Paired, press to pair again"
+    await press(hass, "trmnl_forget_device")
+    assert shown() == "Pair"
+
+
+async def test_changing_options_keeps_pairing_open(
+    hass: HomeAssistant, entry: MockConfigEntry, client: TestClient
+) -> None:
+    until = entry.runtime_data.pairing_until
+    options = {**entry.options, "date_format": "month_day"}
+    hass.config_entries.async_update_entry(entry, options=options)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.pairing_until == until
+    assert notification(hass, entry, "pairing")
+    assert (await client.get("/api/setup", headers={"ID": MAC})).status == 200
 
 
 @pytest.mark.parametrize("headers", [{}, {"ID": ""}, {"ID": "not a mac"}])
