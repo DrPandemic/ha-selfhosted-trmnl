@@ -1,5 +1,22 @@
 # Every supported card, on the entities of the demo integration.
 views:
+  # The screenshot in the README.
+  - title: Home
+    path: home
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - {type: weather-forecast, entity: weather.demo_weather_south, name: Home, forecast_type: daily}
+          - {type: history-graph, title: Living room, entities: [{entity: sensor.fake_temperature, name: Temperature}], hours_to_show: 24}
+      - type: grid
+        cards:
+          - {type: tile, entity: climate.heatpump, name: Heating}
+          - {type: tile, entity: lock.front_door, name: Front door}
+          - {type: tile, entity: light.kitchen_lights, name: Kitchen}
+          - {type: tile, entity: cover.garage_door, name: Garage}
+          - {type: todo-list, title: Shopping, entity: todo.shopping_list}
   - title: Sections
     path: sections
     type: sections

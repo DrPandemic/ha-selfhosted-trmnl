@@ -2,6 +2,8 @@
 
 Shows a Home Assistant dashboard on a [TRMNL](https://trmnl.com) e-ink display, with nothing in between. The integration draws the dashboard and serves it straight to the device: no cloud, no add-on, no headless browser.
 
+![A dashboard drawn for the TRMNL: weather forecast, temperature graph, heating, lock, light, garage door and shopping list](https://raw.githubusercontent.com/DrPandemic/ha-selfhosted-trmnl/main/docs/screenshot.png)
+
 - Choose any dashboard view, including the Overview that Home Assistant generates.
 - Set the refresh interval and sleep hours on the device's page.
 - See the battery voltage, Wi-Fi signal and last check-in as sensors.
@@ -116,7 +118,7 @@ uv run ruff check
 mkdir -p gallery && TRMNL_GALLERY=gallery uv run pytest tests/test_gallery.py
 ```
 
-The last line draws every supported card to `gallery/`. Add new cards to `tests/gallery.yaml`.
+The last line draws every supported card to `gallery/`. Add new cards to `tests/gallery.yaml`. The screenshot above is `home-og.png`, copied to `docs/screenshot.png`.
 
 `fake_device.py` imitates the firmware against a real server:
 

@@ -52,11 +52,14 @@ async def demo(
     for name in ("homeassistant", "input_boolean", "demo", "sun"):
         config = {"input_boolean": {"guest_mode": None, "vacation": None}} if "_" in name else {}
         assert await async_setup_component(hass, name, {name: {}, **config})
+    # Home Assistant saves the list on disk, where the next run would find it.
+    saved = Path(hass.config.path(".shopping_list.json"))
+    await hass.async_add_executor_job(lambda: saved.unlink(missing_ok=True))
     shopping = MockConfigEntry(domain="shopping_list")
     shopping.add_to_hass(hass)
     await hass.config_entries.async_setup(shopping.entry_id)
     await hass.async_block_till_done()
-    for item in ("Milk", "Eggs", "Bread"):
+    for item in ("Milk", "Eggs", "Bread", "Coffee", "Apples"):
         await hass.services.async_call(
             "todo", "add_item", {"entity_id": "todo.shopping_list", "item": item}, blocking=True
         )
