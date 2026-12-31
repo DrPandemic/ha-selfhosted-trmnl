@@ -59,6 +59,7 @@ Other custom cards show the cards or entities in their configuration, if they ha
 
 - Conditions about the user or location never hold, because nobody is logged in.
 - A clock shows when the screen was drawn.
+- A sensor that becomes unavailable keeps its last number, then shows "–" at the 10th check-in in a row without a reading.
 - Texts, dates and times follow Home Assistant's language. The date format can be changed in the options. The fonts cover Latin, Greek, Cyrillic and Vietnamese, not Chinese, Japanese, Korean, Arabic or Hebrew. Emoji are left out.
 
 ### Weather from your own sensor
@@ -132,6 +133,7 @@ The last line draws every supported card to `gallery/`. Add new cards to `tests/
 | `dashboards.py`, `overview.py` | Find or generate the view |
 | `cards.py`, `conditions.py`, `auto_entities.py` | Turn cards into widgets |
 | `home.py` | Names, states, icons, history and number formats |
+| `readings.py` | Last readings of unavailable sensors |
 | `view.py`, `widgets.py`, `canvas.py` | Layout and drawing, without Home Assistant |
 
 ## License

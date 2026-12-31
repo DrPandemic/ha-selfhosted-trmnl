@@ -1,4 +1,4 @@
-"""What survives a restart: the paired device, the settings and the last check-in."""
+"""What survives a restart: the paired device, the settings, the last check-in and readings."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
+from .readings import Readings
 from .settings import Settings
 
 
@@ -40,12 +41,14 @@ class TrmnlStore:
         self.device: Device | None = None
         self.settings = Settings()
         self.check_in: CheckIn | None = None
+        self.readings = Readings()
 
     async def async_load(self) -> None:
         if (data := await self._store.async_load()) is None:
             return
         self.is_new = False
         self.settings = Settings.from_dict(data["settings"])
+        self.readings = Readings(data.get("readings"))
         if device := data["device"]:
             self.device = Device(**device)
         if check_in := data["check_in"]:
@@ -62,6 +65,7 @@ class TrmnlStore:
         await self._store.async_save(
             {
                 "settings": self.settings.as_dict(),
+                "readings": self.readings.as_dict(),
                 "device": device
                 and {
                     "mac": device.mac,

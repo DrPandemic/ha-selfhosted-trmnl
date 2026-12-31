@@ -42,9 +42,9 @@ def find(home: Home, config: Config) -> list[Config]:
             found.setdefault(state.entity_id, {**options, "entity": state.entity_id})
     excluded = rules.get("exclude") or []
     states = [
-        state
+        home.get(entity_id)
         for entity_id in found
-        if (state := home.get(entity_id)) and not any(_matches(home, r, state) for r in excluded)
+        if (state := home.actual(entity_id)) and not any(_matches(home, r, state) for r in excluded)
     ]
     return [found[state.entity_id] for state in _sorted(home, states, config.get("sort"))]
 

@@ -10,11 +10,13 @@ import pytest
 from pytest_homeassistant_custom_component.common import async_mock_service
 
 from custom_components.trmnl_local import widgets as w
+from custom_components.trmnl_local.auto_entities import find
 from custom_components.trmnl_local.cards import Cards, async_build_view
 from custom_components.trmnl_local.conditions import is_visible
 from custom_components.trmnl_local.dashboards import DashboardNotFound, async_view
 from custom_components.trmnl_local.home import Home
 from custom_components.trmnl_local.messages import async_load_messages
+from custom_components.trmnl_local.readings import Readings
 from custom_components.trmnl_local.view import render
 from homeassistant.core import HomeAssistant, SupportsResponse
 from homeassistant.helpers import area_registry as ar
@@ -86,6 +88,17 @@ async def test_entities(home: Home) -> None:
         ("Lamp", "50%"),
     ]
     assert box.child.rows[5].icon == "mdi:door-open"
+
+
+async def test_conditions_and_filters_ignore_kept_readings(hass: HomeAssistant, home: Home) -> None:
+    readings = Readings({"sensor.gone": {"value": "49", "misses": 1}})
+    home = Home(hass, home.label, readings=readings)
+    await home.async_prepare()
+    assert home.get("sensor.gone").state == "49"
+    gone = {"condition": "state", "entity": "sensor.gone", "state": "unavailable"}
+    assert is_visible(home, [gone])
+    exclude = [{"state": "unavailable"}]
+    assert find(home, {"entities": ["sensor.gone"], "filter": {"exclude": exclude}}) == []
 
 
 async def test_language(hass: HomeAssistant, home: Home) -> None:

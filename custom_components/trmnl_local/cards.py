@@ -1152,7 +1152,7 @@ async def _entity_filter(cards: Cards, config: Config) -> Widget | None:
             matches = is_visible(cards.home, conditions, entity)
         else:
             wanted = [str(s.get("value") if isinstance(s, dict) else s) for s in states or []]
-            state = cards.home.get(entity)
+            state = cards.home.actual(entity)
             matches = state is not None and state.state in wanted
         if matches:
             kept.append(item)

@@ -17,6 +17,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 
 from custom_components.trmnl_local.const import DOMAIN
 from custom_components.trmnl_local.store import TrmnlStore
+from custom_components.trmnl_local.view import render
 from homeassistant.components import persistent_notification
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers import device_registry as dr
@@ -348,6 +349,93 @@ async def test_token_is_never_logged(
     logged = [r for r in caplog.records if not r.name.startswith("pytest_homeassistant")]
     assert not [r for r in logged if token in caplog.handler.format(r)]
     assert token not in repr(entry.runtime_data.store.device)
+
+
+# Unavailable sensors
+
+SOIL = {"unit_of_measurement": "%", "state_class": "measurement", "friendly_name": "Soil"}
+
+
+@pytest.fixture
+async def shown(
+    hass: HomeAssistant, client: TestClient, save_dashboard: SaveDashboard
+) -> Callable[[], Awaitable[str]]:
+    """Checks in and returns the value drawn for a dashboard's only sensor."""
+    card = {"type": "entities", "entities": ["sensor.soil"]}
+    await save_dashboard({"views": [{"path": "auto", "cards": [card]}]})
+    headers = await pair(hass, client)
+
+    async def check_in() -> str:
+        with patch(RENDER, wraps=render) as drawn:
+            await display(client, headers)
+        box = drawn.call_args.args[0].sections[0].cells[0].widget
+        return box.child.rows[0].value
+
+    return check_in
+
+
+async def test_a_sensor_shows_a_dash_at_the_tenth_miss_in_a_row(
+    hass: HomeAssistant, shown: Callable[[], Awaitable[str]]
+) -> None:
+    hass.states.async_set("sensor.soil", "49", SOIL)
+    assert await shown() == "49%"
+    for missing in ("unavailable", "unknown", "unavailable"):
+        hass.states.async_set("sensor.soil", missing, SOIL)
+        assert [await shown() for _ in range(3)] == ["49%"] * 3
+    assert await shown() == "–"
+    assert await shown() == "–"
+    hass.states.async_set("sensor.soil", "51", SOIL)
+    assert await shown() == "51%"
+
+
+async def test_a_reading_restarts_the_count(
+    hass: HomeAssistant, shown: Callable[[], Awaitable[str]]
+) -> None:
+    for value in ("49", "50"):
+        hass.states.async_set("sensor.soil", value, SOIL)
+        await shown()
+        hass.states.async_set("sensor.soil", "unavailable", SOIL)
+        assert [await shown() for _ in range(9)] == [f"{value}%"] * 9
+
+
+async def test_a_sensor_never_seen_shows_a_dash(
+    hass: HomeAssistant, shown: Callable[[], Awaitable[str]]
+) -> None:
+    hass.states.async_set("sensor.soil", "unavailable", SOIL)
+    assert await shown() == "–"
+
+
+async def test_previews_do_not_count_as_misses(
+    hass: HomeAssistant, entry: MockConfigEntry, shown: Callable[[], Awaitable[str]]
+) -> None:
+    hass.states.async_set("sensor.soil", "49", SOIL)
+    await shown()
+    hass.states.async_set("sensor.soil", "unavailable", SOIL)
+    for _ in range(12):
+        entry.runtime_data._preview = None
+        await entry.runtime_data.async_preview()
+    assert await shown() == "49%"
+
+
+async def test_the_count_survives_a_restart(
+    hass: HomeAssistant, entry: MockConfigEntry, shown: Callable[[], Awaitable[str]]
+) -> None:
+    hass.states.async_set("sensor.soil", "49", SOIL)
+    await shown()
+    hass.states.async_set("sensor.soil", "unavailable", SOIL)
+    for _ in range(8):
+        await shown()
+    await hass.config_entries.async_reload(entry.entry_id)
+    assert [await shown(), await shown()] == ["49%", "–"]
+
+
+async def test_a_store_from_before_readings_loads(
+    hass: HomeAssistant, entry: MockConfigEntry, hass_storage: dict[str, Any]
+) -> None:
+    del hass_storage[f"{DOMAIN}.{entry.entry_id}"]["data"]["readings"]
+    store = TrmnlStore(hass, entry.entry_id)
+    await store.async_load()
+    assert store.readings.as_dict() == {}
 
 
 # Settings

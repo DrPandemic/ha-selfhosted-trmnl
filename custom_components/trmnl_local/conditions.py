@@ -58,7 +58,7 @@ def _entity(condition: dict[str, Any], host: str | None) -> str | None:
 
 
 def _state(home: Home, condition: dict[str, Any], host: str | None) -> bool:
-    state = home.get(_entity(condition, host))
+    state = home.actual(_entity(condition, host))
     if state is None:
         actual = "unknown"
     elif attribute := condition.get("attribute"):
@@ -70,12 +70,12 @@ def _state(home: Home, condition: dict[str, Any], host: str | None) -> bool:
     if wanted is None:
         return False
     values = [str(value) for value in (wanted if isinstance(wanted, list) else [wanted])]
-    values += [other.state for value in values if (other := home.get(value))]
+    values += [other.state for value in values if (other := home.actual(value))]
     return (actual in values) == ("state" in condition)
 
 
 def _numeric(home: Home, condition: dict[str, Any], host: str | None) -> bool:
-    state = home.get(_entity(condition, host))
+    state = home.actual(_entity(condition, host))
     if state is None:
         return False
     attribute = condition.get("attribute")
@@ -85,7 +85,7 @@ def _numeric(home: Home, condition: dict[str, Any], host: str | None) -> bool:
 
     def limit(key: str) -> float | None:
         raw = condition.get(key)
-        other = home.get(raw)
+        other = home.actual(raw)
         return to_number(other.state if other else raw)
 
     above, below = limit("above"), limit("below")

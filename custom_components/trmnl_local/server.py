@@ -190,6 +190,7 @@ class TrmnlServer:
         if (size := _screen_size(headers)) and size != (device.width, device.height):
             device = self.store.device = replace(device, width=size[0], height=size[1])
         if self.hass.state is CoreState.running:
+            self.store.readings.check_in(self.hass.states)
             try:
                 png = await self._async_draw()
             except Exception:
@@ -233,7 +234,7 @@ class TrmnlServer:
 
     async def _async_draw(self) -> bytes:
         options = self.entry.options
-        home = Home(self.hass, self.messages, options.get(CONF_DATE_FORMAT))
+        home = Home(self.hass, self.messages, options.get(CONF_DATE_FORMAT), self.store.readings)
         await home.async_prepare()
         try:
             config = await async_view(self.hass, self.entry.options[CONF_VIEW])

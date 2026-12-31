@@ -8,7 +8,7 @@ import io
 import math
 from pathlib import Path
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from babel import Locale, UnknownLocaleError
 from babel.dates import format_date, format_datetime, format_time
@@ -32,6 +32,9 @@ from homeassistant.helpers.translation import (
 from homeassistant.util import dt as dt_util
 
 from .messages import Messages
+
+if TYPE_CHECKING:
+    from .readings import Readings
 
 NOTHING = "–"
 MAX_PICTURE_BYTES = 10_000_000
@@ -115,10 +118,15 @@ class Home:
     """One drawing's view of Home Assistant."""
 
     def __init__(
-        self, hass: HomeAssistant, messages: Messages, date_format: str | None = None
+        self,
+        hass: HomeAssistant,
+        messages: Messages,
+        date_format: str | None = None,
+        readings: Readings | None = None,
     ) -> None:
         self.hass = hass
         self.label = messages
+        self._readings = readings
         self.date_format = DATE_FORMATS.get(date_format or "")
         self.now = dt_util.now()
         self.language = hass.config.language
@@ -183,8 +191,14 @@ class Home:
 
     # Entities
 
-    def get(self, entity_id: Any) -> State | None:
+    def actual(self, entity_id: Any) -> State | None:
+        """The state as it is, for conditions and filters."""
         return self.hass.states.get(entity_id) if isinstance(entity_id, str) else None
+
+    def get(self, entity_id: Any) -> State | None:
+        """The state to draw, which can be a sensor's last reading."""
+        state = self.actual(entity_id)
+        return self._readings.latest(state) if state and self._readings else state
 
     def name(self, state: State | None, configured: Any = None, fallback: str = "") -> str:
         """The configured name, which can be text or parts such as the area."""
